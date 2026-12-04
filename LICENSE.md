@@ -5,6 +5,9 @@
 This plugin's development referenced the following licensed source(s). Attribution is provided per each source's own license terms -- review those terms directly before relying on or redistributing material from any of them:
 
 - [GitHub - jeffegg/greeneye_ha: Home Assistant integration for Brultech GreenEye Monitor (GEM) and DashBox, VLAN friendly · GitHub](https://github.com/jeffegg/greeneye_ha) -- License: MIT
+- [GitHub - cdeslong/netgear-eisy-pg3x: NETGEAR PoE Switch Controller · GitHub](https://github.com/cdeslong/netgear-eisy-pg3x) -- License: MIT
+- [GitHub - taz-man/eisy-occupancy-webhook · GitHub](https://github.com/taz-man/eisy-occupancy-webhook) -- License: NOASSERTION
+- [GitHub - UniversalDevicesInc/eisy-ai: eisy AI Companion! · GitHub](https://github.com/UniversalDevicesInc/eisy-ai) -- License: MIT
 
 ## MIT License (this plugin's own code)
 

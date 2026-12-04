@@ -35,3 +35,11 @@ Each node has an `Image` property (set / not set) whose display text is the imag
   Then restart the plugin. This fixed it on the author's eisy; it has not been confirmed on others.
 - **"not found in database" warnings on the first poll.** Seen briefly right after nodes are created; expected. If they continue on later polls, please report it.
 - **No data.** Confirm the Dashbox is reachable from the eisy and that `http://<ip>:<port>/index.php/pages/search/getLive/` returns JSON in a browser.
+
+## License Notice
+
+This plugin's development referenced the following source(s), whose license is not on the standard permissive allowlist. Review their license terms before relying on or redistributing this plugin:
+
+- [GitHub - taz-man/eisy-occupancy-webhook · GitHub](https://github.com/taz-man/eisy-occupancy-webhook) -- license: NOASSERTION
+
+See LICENSE.md for full third-party attribution.
