@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+persist/
+data/
+.iox_env
+
+# Platform-issued credentials -- never commit
+*.key
+*.cert
+*.pem
+*.crt
+
+# Runtime files
+logs/
+crash.log
+*.lock
+*.pid
+.vscode/
+
+# Local registration (host-specific nsid)
+server_entry.json

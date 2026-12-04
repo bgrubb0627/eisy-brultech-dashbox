@@ -1,0 +1,255 @@
+{
+  "profile": {
+    "editors": [
+      {
+        "id": "ed_watts",
+        "ranges": [
+          {
+            "uom": "73",
+            "min": -100000,
+            "max": 100000,
+            "prec": 0
+          }
+        ]
+      },
+      {
+        "id": "ed_kwh",
+        "ranges": [
+          {
+            "uom": "33",
+            "min": -100000000,
+            "max": 100000000,
+            "prec": 3
+          }
+        ]
+      },
+      {
+        "id": "ed_volts",
+        "ranges": [
+          {
+            "uom": "72",
+            "min": 0,
+            "max": 100000,
+            "prec": 1
+          }
+        ]
+      },
+      {
+        "id": "ed_raw",
+        "ranges": [
+          {
+            "uom": "56",
+            "min": -100000000,
+            "max": 100000000,
+            "prec": 3
+          }
+        ]
+      },
+      {
+        "id": "ed_ctype",
+        "ranges": [
+          {
+            "uom": "56",
+            "min": 0,
+            "max": 99,
+            "prec": 0
+          }
+        ]
+      },
+      {
+        "id": "ed_image",
+        "ranges": [
+          {
+            "uom": "25",
+            "subset": "0,1",
+            "names": {
+              "0": "No image",
+              "1": "Image set"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ED_CONTROLLER_ST",
+        "ranges": [
+          {
+            "subset": "0,1",
+            "uom": "25",
+            "names": {
+              "0": "Not Connected",
+              "1": "Connected"
+            }
+          }
+        ]
+      }
+    ],
+    "nodedefs": [
+      {
+        "id": "controller",
+        "name": "Brultech Dashbox",
+        "properties": [
+          {
+            "id": "ST",
+            "name": "Status",
+            "editor": "ED_CONTROLLER_ST"
+          }
+        ],
+        "cmds": {
+          "sends": [],
+          "accepts": [
+            {
+              "id": "DISCOVER",
+              "name": "Re-Discover Channels",
+              "native": "false"
+            }
+          ]
+        },
+        "links": {
+          "ctl": [],
+          "rsp": []
+        }
+      },
+      {
+        "id": "bt_power",
+        "name": "Dashbox Power Channel",
+        "properties": [
+          {
+            "id": "ST",
+            "name": "Power",
+            "editor": "ed_watts"
+          },
+          {
+            "id": "KWH_TODAY",
+            "name": "Today's Energy",
+            "editor": "ed_kwh"
+          },
+          {
+            "id": "IMAGE",
+            "name": "Image",
+            "editor": "ed_image"
+          }
+        ],
+        "cmds": {
+          "sends": [],
+          "accepts": []
+        },
+        "links": {
+          "ctl": [],
+          "rsp": []
+        }
+      },
+      {
+        "id": "bt_voltage",
+        "name": "Dashbox Voltage",
+        "properties": [
+          {
+            "id": "ST",
+            "name": "Voltage",
+            "editor": "ed_volts"
+          },
+          {
+            "id": "IMAGE",
+            "name": "Image",
+            "editor": "ed_image"
+          }
+        ],
+        "cmds": {
+          "sends": [],
+          "accepts": []
+        },
+        "links": {
+          "ctl": [],
+          "rsp": []
+        }
+      },
+      {
+        "id": "bt_sensor",
+        "name": "Dashbox Sensor",
+        "properties": [
+          {
+            "id": "ST",
+            "name": "Value",
+            "editor": "ed_raw"
+          },
+          {
+            "id": "CTYPE",
+            "name": "Channel Type",
+            "editor": "ed_ctype"
+          },
+          {
+            "id": "IMAGE",
+            "name": "Image",
+            "editor": "ed_image"
+          }
+        ],
+        "cmds": {
+          "sends": [],
+          "accepts": []
+        },
+        "links": {
+          "ctl": [],
+          "rsp": []
+        }
+      }
+    ],
+    "linkdefs": []
+  },
+  "server_entry": {
+    "name": "BrultechDashbox",
+    "desc": "Reads every channel from a Brultech Dashbox (GEM energy monitor) over HTTP and shows each one as its own node with power, today's energy and an optional image.",
+    "discover": true,
+    "fileUpload": true,
+    "isyAccess": false,
+    "requireEisyui": false,
+    "customParams": {
+      "ip_address": "192.168.1.150",
+      "port": "80",
+      "update_interval": "15"
+    }
+  },
+  "readme_body": "# BrultechDashbox\n\nReads every channel from a Brultech Dashbox (GEM energy monitor) over HTTP and shows each one as its own node on the eisy.\n\n## How it works\nThe plugin polls the Dashbox web server's live-data endpoint (`http://<ip>:<port>/index.php/pages/search/getLive/`) on a timer you control. This endpoint is undocumented by Brultech; the JSON shape (`chanGraph` list with `ch_name`, `value`, `kwh`, `ctype`) was verified against a real Dashbox, but it could change with firmware updates.\n\n## Configuration\n- `ip_address` - Dashbox IP (e.g. 192.168.1.150)\n- `port` - Dashbox web server port (normally 80)\n- `update_interval` - seconds between reads (default 15, minimum 5)\n\n## Nodes\n- **Power channel** (ctype 0 and 4): power in W (negative = generation) and today's kWh.\n- **Voltage** (ctype 3): volts.\n- **Sensor** (other ctypes: temperature, solar, wind...): raw value and channel type; units are not documented by the Dashbox, so none are assumed.\n\nNodes are identified by a hash of the channel name, so they stay stable when the Dashbox reorders channels by wattage. Renaming a channel on the Dashbox creates a new node.\n\n## Images\nEach node has an `Image` property (set / not set) whose display text is the image URL or uploaded file name. Assign images either in the \"Channel images\" list on the configuration page (channel name + http/https URL) or by uploading a file named after the channel (e.g. `Pool Pump.jpg`) in the plugin's File Manager. IoX nodes only carry values and text, so the eisy UI / UD Mobile are not known to render the picture itself.",
+  "override_bodies": {
+    "start": "    def start(self):\n        import threading\n        import udi_interface\n        LOG = udi_interface.LOGGER\n        st = self.__dict__.setdefault('_bt', {'ip': '', 'port': 80, 'interval': 15, 'images': {}, 'nodes': {}, 'thread': None, 'wake': None, 'halt': False})\n        thread = st.get('thread')\n        if thread is not None and thread.is_alive():\n            return\n        st['halt'] = False\n        wake = threading.Event()\n        st['wake'] = wake\n\n        def _loop():\n            while not st['halt']:\n                try:\n                    self.discover()\n                except Exception:\n                    LOG.exception('Dashbox refresh failed')\n                wake.wait(max(5, st['interval']))\n                wake.clear()\n\n        thread = threading.Thread(target=_loop, name='dashbox-poll', daemon=True)\n        st['thread'] = thread\n        thread.start()\n        LOG.info('Dashbox polling started (every %s s)', st['interval'])\n",
+    "stop": "    def stop(self):\n        st = self.__dict__.setdefault('_bt', {'ip': '', 'port': 80, 'interval': 15, 'images': {}, 'nodes': {}, 'thread': None, 'wake': None, 'halt': False})\n        st['halt'] = True\n        if st.get('wake') is not None:\n            st['wake'].set()\n        thread = st.get('thread')\n        if thread is not None and thread.is_alive():\n            thread.join(timeout=5)\n",
+    "parameterHandler": "    def parameterHandler(self, params):\n        import re\n        import udi_interface\n        LOG = udi_interface.LOGGER\n        st = self.__dict__.setdefault('_bt', {'ip': '', 'port': 80, 'interval': 15, 'images': {}, 'nodes': {}, 'thread': None, 'wake': None, 'halt': False})\n        params = params or {}\n        problems = []\n        ip = str(params.get('ip_address') or '').strip()\n        ip = re.sub(r'^https?://', '', ip).strip('/')\n        if not ip:\n            problems.append('Enter the Dashbox IP address in the plugin configuration.')\n        try:\n            port = int(str(params.get('port') or '80').strip())\n            if not 1 <= port <= 65535:\n                raise ValueError('range')\n        except ValueError:\n            port = 80\n            problems.append('Port must be a number from 1 to 65535; using 80.')\n        try:\n            interval = int(float(str(params.get('update_interval') or '15').strip()))\n        except ValueError:\n            interval = 15\n            problems.append('Update interval must be a number of seconds; using 15.')\n        if interval < 5:\n            interval = 5\n            problems.append('Update interval cannot be below 5 seconds; using 5.')\n        st['ip'] = ip\n        st['port'] = port\n        st['interval'] = interval\n        try:\n            if problems:\n                self.poly.Notices['config'] = ' '.join(problems)\n            else:\n                self.poly.Notices.delete('config')\n        except Exception:\n            LOG.debug('Could not update config notice')\n        LOG.info('Dashbox config: ip=%s port=%s interval=%s', ip, port, interval)\n        if st.get('wake') is not None:\n            st['wake'].set()\n",
+    "customTypedDataHandler": "    def customTypedDataHandler(self, custom_params):\n        import udi_interface\n        from bt_power import norm_name\n        LOG = udi_interface.LOGGER\n        st = self.__dict__.setdefault('_bt', {'ip': '', 'port': 80, 'interval': 15, 'images': {}, 'nodes': {}, 'thread': None, 'wake': None, 'halt': False})\n        try:\n            self.CustomTypedData.load(custom_params)\n        except Exception:\n            LOG.debug('CustomTypedData.load failed', exc_info=True)\n        rows = []\n        try:\n            rows = (custom_params or {}).get('images') or []\n        except Exception:\n            LOG.warning('Unexpected typed-params shape: %r', custom_params)\n        urls = {}\n        for row in rows:\n            if not isinstance(row, dict):\n                continue\n            channel = norm_name(row.get('channel'))\n            url = str(row.get('url') or '').strip()\n            if not channel or not url:\n                continue\n            if not url.lower().startswith(('http://', 'https://')):\n                LOG.warning('Ignoring image for %r: URL must start with http:// or https://', channel)\n                continue\n            urls[channel] = url\n        st['images'] = urls\n        LOG.info('Channel image URLs configured: %d', len(urls))\n        if st.get('wake') is not None:\n            st['wake'].set()\n",
+    "handle_file_upload": "    def handle_file_upload(self, path):\n        import os\n        import shutil\n        import udi_interface\n        from bt_power import IMAGE_EXTENSIONS\n        LOG = udi_interface.LOGGER\n        st = self.__dict__.setdefault('_bt', {'ip': '', 'port': 80, 'interval': 15, 'images': {}, 'nodes': {}, 'thread': None, 'wake': None, 'halt': False})\n        fname = os.path.basename(path)\n        if os.path.splitext(fname)[1].lower() not in IMAGE_EXTENSIONS:\n            raise ValueError('Not an image file (allowed: %s): %s' % (', '.join(IMAGE_EXTENSIONS), fname))\n        base = getattr(self, 'persist_dir', None) or os.path.join(os.getcwd(), 'persist')\n        dest_dir = os.path.join(base, 'images')\n        os.makedirs(dest_dir, exist_ok=True)\n        shutil.move(path, os.path.join(dest_dir, fname))\n        LOG.info('Stored channel image %s', fname)\n        if st.get('wake') is not None:\n            st['wake'].set()\n",
+    "discover": "    def discover(self, *args, **kwargs):\n        import os\n        import threading\n        import urllib.request\n        import udi_interface\n        from bt_power import PowerNode, parse_live, live_url, node_type, match_image, norm_name\n        from bt_voltage import VoltageNode\n        from bt_sensor import SensorNode\n        LOG = udi_interface.LOGGER\n        st = self.__dict__.setdefault('_bt', {'ip': '', 'port': 80, 'interval': 15, 'images': {}, 'nodes': {}, 'thread': None, 'wake': None, 'halt': False})\n        lock = st.setdefault('lock', threading.Lock())\n        if not lock.acquire(timeout=15):\n            LOG.warning('Dashbox refresh skipped: previous refresh still running')\n            return\n        try:\n            if not st['ip']:\n                self.poly.Notices['config'] = 'Enter the Dashbox IP address in the plugin configuration.'\n                return\n            url = live_url(st['ip'], st['port'])\n            try:\n                req = urllib.request.Request(url, headers={'User-Agent': 'eisy-brultech-dashbox'})\n                with urllib.request.urlopen(req, timeout=10) as resp:\n                    body = resp.read()\n                channels = parse_live(body)\n            except Exception as ex:\n                LOG.error('Dashbox read failed (%s): %s', url, ex)\n                self.poly.Notices['dashbox'] = 'Cannot read the Dashbox at %s (%s). Check the IP address and port.' % (url, ex)\n                return\n            try:\n                self.poly.Notices.delete('dashbox')\n            except Exception:\n                pass\n            base = getattr(self, 'persist_dir', None) or os.path.join(os.getcwd(), 'persist')\n            img_dir = os.path.join(base, 'images')\n            files = {}\n            if os.path.isdir(img_dir):\n                for fname in sorted(os.listdir(img_dir)):\n                    files[norm_name(os.path.splitext(fname)[0])] = fname\n            classes = {'bt_power': PowerNode, 'bt_voltage': VoltageNode, 'bt_sensor': SensorNode}\n            created = 0\n            for ch in channels:\n                try:\n                    addr = self.poly.getValidAddress(ch['address'])\n                    node = st['nodes'].get(addr)\n                    is_new = node is None\n                    if is_new:\n                        cls = classes[node_type(ch['ctype'])]\n                        name = self.poly.getValidName(ch['name'])\n                        node = cls(self.poly, self.address, addr, name)\n                        node = self.poly.addNode(node) or node\n                        st['nodes'][addr] = node\n                        created += 1\n                    node.update(ch, match_image(ch['name'], st['images'], files), force=is_new)\n                except Exception:\n                    LOG.exception('Failed updating channel %r', ch.get('name'))\n            if created:\n                LOG.info('Created %d channel node(s); %d channels read', created, len(channels))\n        finally:\n            lock.release()\n"
+  },
+  "node_classes": {
+    "bt_power": "import hashlib\nimport json\nimport re\n\nimport udi_interface\n\nLIVE_PATH = '/index.php/pages/search/getLive/'\nIMAGE_EXTENSIONS = ('.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg')\n\n\ndef live_url(ip, port=80):\n    \"\"\"URL of the Dashbox live-data endpoint.\"\"\"\n    return 'http://%s:%d%s' % (str(ip).strip(), int(port), LIVE_PATH)\n\n\ndef norm_name(name):\n    \"\"\"Lower-case, whitespace-collapsed form used for matching and addresses.\"\"\"\n    return re.sub(r'\\s+', ' ', str(name or '')).strip().lower()\n\n\ndef strip_prefix(name):\n    \"\"\"Normalised name without the leading channel number ('4 Pool Pump' -> 'pool pump').\"\"\"\n    return re.sub(r'^\\d+\\s+', '', norm_name(name))\n\n\ndef node_type(ctype):\n    \"\"\"Map a Dashbox ctype to a nodedef id.\"\"\"\n    ctype = str(ctype)\n    if ctype == '3':\n        return 'bt_voltage'\n    if ctype in ('0', '4'):\n        return 'bt_power'\n    return 'bt_sensor'\n\n\ndef _num(value):\n    try:\n        num = float(value)\n    except (TypeError, ValueError):\n        return None\n    if num != num or num in (float('inf'), float('-inf')):\n        return None\n    return num\n\n\ndef parse_live(payload):\n    \"\"\"Parse the getLive response (bytes, str or dict) into a list of channel dicts.\n\n    Each dict has name, value, kwh, ctype, colour and a stable 'address' derived\n    from a hash of the channel name (channel numbers are not unique on a Dashbox).\n    Raises ValueError if the response has no 'chanGraph' list.\n    \"\"\"\n    if isinstance(payload, (bytes, bytearray)):\n        payload = payload.decode('utf-8', 'replace')\n    if isinstance(payload, str):\n        payload = json.loads(payload)\n    if not isinstance(payload, dict) or not isinstance(payload.get('chanGraph'), list):\n        raise ValueError(\"response does not contain a 'chanGraph' list\")\n    out = []\n    seen = {}\n    for entry in payload['chanGraph']:\n        if not isinstance(entry, dict):\n            continue\n        name = re.sub(r'\\s+', ' ', str(entry.get('ch_name') or '')).strip()\n        if not name:\n            continue\n        key = norm_name(name)\n        seen[key] = seen.get(key, 0) + 1\n        seed = key if seen[key] == 1 else '%s#%d' % (key, seen[key])\n        out.append({\n            'name': name,\n            'value': _num(entry.get('value')),\n            'kwh': _num(entry.get('kwh')),\n            'ctype': str(entry.get('ctype', '')),\n            'colour': str(entry.get('colour', '')),\n            'address': 'bt' + hashlib.md5(seed.encode('utf-8')).hexdigest()[:10],\n        })\n    return out\n\n\ndef match_image(name, urls, files):\n    \"\"\"Return the image reference for a channel, or None.\n\n    urls: {norm_name(channel): url}; files: {norm_name(file stem): file name}.\n    A channel matches with or without its leading number. URLs win over files.\n    \"\"\"\n    keys = (norm_name(name), strip_prefix(name))\n    for key in keys:\n        if key in urls:\n            return urls[key]\n    for key in keys:\n        if key in files:\n            return 'file: ' + files[key]\n    return None\n\n\nclass PowerNode(udi_interface.Node):\n    id = 'bt_power'\n    drivers = [\n        {'driver': 'ST', 'value': 0, 'uom': 73},\n        {'driver': 'KWH_TODAY', 'value': 0, 'uom': 33},\n        {'driver': 'IMAGE', 'value': 0, 'uom': 25},\n    ]\n\n    def update(self, ch, image=None, force=False):\n        if ch.get('value') is not None:\n            self.setDriver('ST', round(ch['value']), force=force)\n        if ch.get('kwh') is not None:\n            self.setDriver('KWH_TODAY', round(ch['kwh'], 3), force=force)\n        img_force = force or getattr(self, '_last_image', None) != image\n        self._last_image = image\n        self.setDriver('IMAGE', 1 if image else 0, force=img_force, text=image or 'No image')\n",
+    "bt_voltage": "import udi_interface\n\n\nclass VoltageNode(udi_interface.Node):\n    id = 'bt_voltage'\n    drivers = [\n        {'driver': 'ST', 'value': 0, 'uom': 72},\n        {'driver': 'IMAGE', 'value': 0, 'uom': 25},\n    ]\n\n    def update(self, ch, image=None, force=False):\n        if ch.get('value') is not None:\n            self.setDriver('ST', round(ch['value'], 1), force=force)\n        img_force = force or getattr(self, '_last_image', None) != image\n        self._last_image = image\n        self.setDriver('IMAGE', 1 if image else 0, force=img_force, text=image or 'No image')\n",
+    "bt_sensor": "import udi_interface\n\n\nclass SensorNode(udi_interface.Node):\n    id = 'bt_sensor'\n    drivers = [\n        {'driver': 'ST', 'value': 0, 'uom': 56},\n        {'driver': 'CTYPE', 'value': 0, 'uom': 56},\n        {'driver': 'IMAGE', 'value': 0, 'uom': 25},\n    ]\n\n    def update(self, ch, image=None, force=False):\n        if ch.get('value') is not None:\n            self.setDriver('ST', round(ch['value'], 3), force=force)\n        try:\n            self.setDriver('CTYPE', int(ch.get('ctype')), force=force)\n        except (TypeError, ValueError):\n            pass\n        img_force = force or getattr(self, '_last_image', None) != image\n        self._last_image = image\n        self.setDriver('IMAGE', 1 if image else 0, force=img_force, text=image or 'No image')\n"
+  },
+  "tests": {
+    "test_dashbox.py": "import os\nimport sys\n\nimport pytest\n\nsys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\n\nfrom bt_power import parse_live, node_type, match_image, live_url, norm_name, strip_prefix  # noqa: E402\n\nSAMPLE = {\n    'chanTable': '<table></table>',\n    'chanGraph': [\n        {'ch_name': '4 Pool Pump', 'value': 1049, 'colour': '#7BCF62', 'kwh': 1.373, 'ctype': '0'},\n        {'ch_name': '2  Mains Gen (B)', 'value': 384, 'colour': '#F2DA93', 'kwh': 3.767, 'ctype': '0'},\n        {'ch_name': '24 Solar Phase B Gen', 'value': -490, 'colour': '#2A20BD', 'kwh': -2.199, 'ctype': '4'},\n        {'ch_name': '2 Garage 3wire', 'value': 73, 'colour': '#4C8E06', 'kwh': 2716.49, 'ctype': '1'},\n        {'ch_name': '01021401 Voltage', 'value': 112, 'colour': '#8158B2', 'kwh': 4254.056, 'ctype': '3'},\n        {'ch_name': 'Wind Speed', 'value': 0, 'colour': '#3985C3', 'kwh': 0.015, 'ctype': '9'},\n    ],\n}\n\n\ndef test_parse_basic():\n    chans = parse_live(SAMPLE)\n    assert len(chans) == 6\n    pump = chans[0]\n    assert pump['name'] == '4 Pool Pump'\n    assert pump['value'] == 1049 and pump['kwh'] == 1.373 and pump['ctype'] == '0'\n    # double space in the Dashbox name is collapsed\n    assert chans[1]['name'] == '2 Mains Gen (B)'\n    assert chans[2]['value'] == -490\n\n\ndef test_parse_accepts_json_text_and_bytes():\n    import json\n    text = json.dumps(SAMPLE)\n    assert len(parse_live(text)) == 6\n    assert len(parse_live(text.encode('utf-8'))) == 6\n\n\ndef test_parse_rejects_bad_payload():\n    with pytest.raises(ValueError):\n        parse_live({'nothing': []})\n    with pytest.raises(ValueError):\n        parse_live({'chanGraph': 'nope'})\n    with pytest.raises(ValueError):\n        parse_live('[]')\n\n\ndef test_parse_skips_unnamed_and_bad_numbers():\n    chans = parse_live({'chanGraph': [\n        {'ch_name': '', 'value': 1, 'kwh': 1, 'ctype': '0'},\n        'junk',\n        {'ch_name': 'X', 'value': 'abc', 'kwh': None, 'ctype': 0},\n    ]})\n    assert len(chans) == 1\n    assert chans[0]['value'] is None and chans[0]['kwh'] is None and chans[0]['ctype'] == '0'\n\n\ndef test_node_type_mapping():\n    assert node_type('0') == 'bt_power'\n    assert node_type('4') == 'bt_power'\n    assert node_type('3') == 'bt_voltage'\n    for ct in ('1', '6', '7', '8', '9', '42', ''):\n        assert node_type(ct) == 'bt_sensor'\n\n\ndef test_addresses_valid_unique_and_stable_under_reorder():\n    chans = parse_live(SAMPLE)\n    addrs = {c['name']: c['address'] for c in chans}\n    assert len(set(addrs.values())) == len(addrs)\n    for a in addrs.values():\n        assert len(a) <= 14 and a.isalnum() and a == a.lower()\n    reordered = dict(SAMPLE, chanGraph=list(reversed(SAMPLE['chanGraph'])))\n    again = {c['name']: c['address'] for c in parse_live(reordered)}\n    assert again == addrs\n\n\ndef test_duplicate_names_get_distinct_addresses():\n    dup = {'chanGraph': [\n        {'ch_name': 'Same', 'value': 1, 'kwh': 1, 'ctype': '0'},\n        {'ch_name': 'same ', 'value': 2, 'kwh': 2, 'ctype': '0'},\n    ]}\n    a, b = parse_live(dup)\n    assert a['address'] != b['address']\n\n\ndef test_match_image_by_name_with_or_without_number():\n    urls = {norm_name('Pool Pump'): 'http://x/pump.png'}\n    files = {norm_name('Dryer'): 'Dryer.jpg'}\n    assert match_image('4 Pool Pump', urls, files) == 'http://x/pump.png'\n    assert match_image('6 Dryer', urls, files) == 'file: Dryer.jpg'\n    assert match_image('7 Microwave', urls, files) is None\n\n\ndef test_match_image_url_beats_file_and_full_name_works():\n    urls = {norm_name('4 Pool Pump'): 'https://x/a.png'}\n    files = {norm_name('Pool Pump'): 'Pool Pump.jpg'}\n    assert match_image('4  Pool   Pump', urls, files) == 'https://x/a.png'\n\n\ndef test_helpers():\n    assert strip_prefix('4 Pool Pump') == 'pool pump'\n    assert strip_prefix('01021401 Voltage') == 'voltage'\n    assert live_url(' 192.168.1.150 ', 80) == 'http://192.168.1.150:80/index.php/pages/search/getLive/'\n"
+  },
+  "custom_param_docs": "<![CDATA[<h2>Brultech Dashbox - configuration</h2>\n<p>This plugin reads live channel data from your Dashbox web server and creates one node per channel.</p>\n\n<h3>Settings</h3>\n<ul>\n  <li><b>ip_address</b> - The IP address (or host name) of your Dashbox on your local network, for example <code>192.168.1.150</code>. Enter just the address, without <code>http://</code>. Give the Dashbox a fixed/reserved address on your router so it does not change.</li>\n  <li><b>port</b> - The port of the Dashbox <b>web server</b>. This is normally <code>80</code>. Do <b>not</b> use 8001/8002: those are pass-through ports to the GEM's setup page and do not return live data.</li>\n  <li><b>update_interval</b> - How often, in seconds, the plugin reads the Dashbox. Default <code>15</code>. The minimum is <code>5</code> seconds, because the GEM itself only sends new data to the Dashbox every 5-8 seconds, so reading faster gains nothing.</li>\n</ul>\n<p>After saving, the plugin re-reads the Dashbox right away. Nodes are created automatically for every channel the Dashbox reports; use the <b>Re-Discover Channels</b> command on the controller if you add channels later.</p>\n\n<h3>Node types</h3>\n<ul>\n  <li><b>Power channel</b> (Dashbox channel types 0 and 4): Power in watts (negative = generation, e.g. solar) and today's energy in kWh.</li>\n  <li><b>Voltage</b> (type 3): voltage in volts.</li>\n  <li><b>Sensor</b> (all other types: temperature, solar, wind, ...): the raw value the Dashbox reports plus its channel type number. The Dashbox does not document units for these, so none are assumed.</li>\n</ul>\n\n<h3>Images for channels</h3>\n<p>Each node has an <b>Image</b> property: it shows \"Image set\" and its display text is the image URL or file name, or \"No image\". IoX nodes only carry values and text, so this plugin <b>cannot make the eisy UI or UD Mobile draw the picture</b>; it stores and reports the reference so you can use it wherever it is useful. There are two ways to attach an image to a channel:</p>\n<ol>\n  <li><b>Channel images list (URL)</b> - In the \"Channel images\" section of this page, add a row for each channel: the channel name (for example <code>Pool Pump</code> or the full <code>4 Pool Pump</code>; capitals and extra spaces are ignored) and the image URL (<code>http://</code> or <code>https://</code>).</li>\n  <li><b>File upload</b> - In the plugin's File Manager, upload a picture named after the channel, for example <code>Pool Pump.jpg</code> (jpg, jpeg, png, gif, webp, bmp or svg). The plugin keeps it in its own storage folder and shows <code>file: Pool Pump.jpg</code> on that channel's node. A URL entry for the same channel takes priority over an uploaded file.</li>\n</ol>\n<p>Nodes are identified by the channel <b>name</b>. If you rename a channel on the Dashbox, a new node appears and the old one stays until you delete it.</p>]]>",
+  "custom_typed_params": [
+    {
+      "name": "images",
+      "title": "Channel images",
+      "isList": true,
+      "desc": "Optional. One row per channel that should have an image: the Dashbox channel name and an http/https image URL.",
+      "params": [
+        {
+          "name": "channel",
+          "title": "Channel name",
+          "type": "STRING",
+          "isRequired": true,
+          "desc": "Channel name as shown on the Dashbox, e.g. 'Pool Pump' or '4 Pool Pump'. Case and extra spaces are ignored."
+        },
+        {
+          "name": "url",
+          "title": "Image URL",
+          "type": "STRING",
+          "isRequired": true,
+          "desc": "Full http:// or https:// address of the picture for this channel."
+        }
+      ]
+    }
+  ],
+  "controller_class": "Controller",
+  "controller_module": "plugin",
+  "version": "1.0.0"
+}
