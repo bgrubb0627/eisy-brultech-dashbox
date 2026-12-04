@@ -195,7 +195,7 @@
     "linkdefs": []
   },
   "server_entry": {
-    "name": "BrultechDashbox",
+    "name": "BrultechDash",
     "desc": "Reads every channel from a Brultech Dashbox (GEM energy monitor) over HTTP and shows each one as its own node with power, today's energy and an optional image.",
     "discover": true,
     "fileUpload": true,
@@ -251,5 +251,5 @@
   ],
   "controller_class": "Controller",
   "controller_module": "plugin",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

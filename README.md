@@ -1,4 +1,4 @@
-# BrultechDashbox
+# BrultechDash
 
 Reads every channel from a Brultech Dashbox (GEM energy monitor) over HTTP and shows each one as its own node on the eisy.
 

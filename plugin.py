@@ -15,7 +15,7 @@ LOGGER = udi_interface.LOGGER
 class Controller(udi_interface.Node):
     id = 'controller'
     drivers = [{'driver': 'ST', 'value': 0, 'uom': 25, 'name': 'Status'}]
-    def __init__(self, polyglot, primary='ctl', address='ctl', name='BrultechDashbox Controller'):
+    def __init__(self, polyglot, primary='ctl', address='ctl', name='BrultechDash Controller'):
         super().__init__(polyglot, primary, address, name)
         self.poly = polyglot
         self.persist_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "persist")

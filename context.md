@@ -10,3 +10,7 @@ Synced README notes (compatibility, troubleshooting) into readme_body so generat
 
 Sources consulted: Publishing a node server to the node server store - Universal Devices, Inc. Wiki, Testing and debugging node servers - Universal Devices, Inc. Wiki, Is there a node for EspHome devices? - Polyglot v3 (PG3x) - Universal Devices Forum, eisy-ui 1.3.4 - Integrated plugins (Beta) - eisy-ui - Universal Devices Forum, Best place to see list of available plug ins ? - eisy - Universal Devices Forum, GitHub - cdeslong/netgear-eisy-pg3x: NETGEAR PoE Switch Controller · GitHub (MIT), Answers from bpwwer - Universal Devices Forum, UD Developer Docs, GitHub - taz-man/eisy-occupancy-webhook · GitHub (NOASSERTION), plugin - Universal Devices, GitHub - UniversalDevicesInc/eisy-ai: eisy AI Companion! · GitHub (MIT), Prepare Plugin, Develop, Debug, and Test IoX Plugins - Universal Devices - Developer News, Plugin Developer FAQ, UD Developer Docs, I'm lost on plugins for EISY - eisy - Universal Devices Forum, EAS Submit in 2026: What It Automates, What It Doesn't, and the Release Pipeline That Covers Both - DEV Community
 
+## 2026-12-04T23:10:47.271376+00:00
+
+Renamed plugin from BrultechDashbox (15 chars) to BrultechDash (12 chars) to fit the node server store's 14-character name limit. No functional, profile or code-logic changes.
+
