@@ -20,3 +20,6 @@ crash.log
 
 # Local registration (host-specific nsid)
 server_entry.json
+
+# Built archives
+dist/
